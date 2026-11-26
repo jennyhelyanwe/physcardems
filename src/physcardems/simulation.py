@@ -172,13 +172,15 @@ def setup_geometry(sim: Settings):
         assert int(geo.markers[name][0]) == tag, f"{name}: expected tag {tag}, file has {geo.markers[name]}"
     assert geo.cfun is not None, f"geometry in {geodir} has no cell tags"
 
+    m = sim.cfg["mechanics"]
+
     def cavity_volume_ml(marker):
-        X, N = ufl.SpatialCoordinate(geo.mesh), ufl.FacetNormal(geo.mesh)
-        ds = ufl.Measure("ds", domain=geo.mesh, subdomain_data=geo.ffun)
-        return dolfinx.fem.assemble_scalar(dolfinx.fem.form(-1.0 / 3.0 * ufl.dot(X, N) * ds(sim.tags[marker]))) * 1e6
+        # same volume measure as the mechanics: exact for closed cavities, flat lid for open ones
+        g = pulse.HeartGeometry.from_cardiac_geometries(geo, metadata={"quadrature_degree": m["quad_degree"]})
+        form = dolfinx.fem.form(g.volume_form(marker=marker) * g.ds(g.markers[marker][0]))
+        return geo.mesh.comm.allreduce(dolfinx.fem.assemble_scalar(form), op=MPI.SUM) * 1e6
 
     # uniform scaling of the imaged geometry about its centroid: a stand-in for unloading
-    m = sim.cfg["mechanics"]
     assert (m.get("reference_scale") is None) != (m.get("reference_lv_volume_ml") is None), \
         "set exactly one of reference_scale or reference_lv_volume_ml"
     v_lv, v_rv = cavity_volume_ml("LV"), cavity_volume_ml("RV")

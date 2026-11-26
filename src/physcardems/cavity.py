@@ -72,9 +72,10 @@ class ControlledCavityDynamicProblem(pulse.problem.DynamicProblem):
         forms = self._empty_form()
         if self.num_cavity_pressure_states == 0:
             return forms
-        V_u = self.geometry.volume_form(u)
         load = ufl.as_ufl(0.0)
         for i, cav in enumerate(self.cavities):
+            # per-cavity integrand: closed by a flat lid if the surface is open (pulse >= 0.12)
+            V_u = self.geometry.volume_form(u, marker=cav.marker)
             ds = self.geometry.ds(self.geometry.markers[cav.marker][0])
             area = self.geometry.surface_area(cav.marker)
             p = cavity_pressures[i]
@@ -96,7 +97,7 @@ class CavityMonitor:
         g = problem.geometry
         self.index = {cav.marker: i for i, cav in enumerate(problem.cavities)}
         self.vol_forms = {
-            m: dolfinx.fem.form(g.volume_form(problem.u) * g.ds(g.markers[m][0]))
+            m: dolfinx.fem.form(g.volume_form(problem.u, marker=m) * g.ds(g.markers[m][0]))
             for m in self.index
         }
 
