@@ -13,6 +13,8 @@ import json
 
 from pathlib import Path
 ODEFILE = Path(__file__).resolve().parent / "data" / "ToRORd_dynCl_endo_zetasplit.ode"
+# same model with a sigmoidal Tref in Ta (low resting tension); selected by [land.tref_sigmoid]
+ODEFILE_SIGMOID_TREF = Path(__file__).resolve().parent / "data" / "ToRORd_dynCl_endo_zetasplit_sigmoidTref.ode"
 
 # Land parameters (Margara et al., PBMB), absolute values before scaling (.ode names)
 LAND_BASE = {

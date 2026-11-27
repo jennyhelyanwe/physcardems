@@ -40,6 +40,11 @@ b_fs = 5.09
 overrides = { cat50_ref = 0.534 }       # eLife calibration
 scales = { kws = 3.86, Tref = 7.0 }
 
+[land.tref_sigmoid]             # keeps resting (diastolic) tension low while systolic tension uses the full Tref
+rest_scale = 0.5                # Tref at rest = 120 kPa x this
+n_half = 0.08                   # activation level at which Tref switches from rest to full
+width = 0.015                   # sharpness of the switch
+
 [cell]
 ep_overrides = {}
 ep_scales = { PCa_b = 2.0 }     # TO CONFIRM: eLife two-fold GCaL (calibration step 3)

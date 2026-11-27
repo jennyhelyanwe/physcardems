@@ -111,10 +111,6 @@ def load_settings(config_path) -> Settings:
     n_ep = int(round(t["dt_mech_ms"] / t["dt_ep_ms"]))
     assert np.isclose(n_ep * t["dt_ep_ms"], t["dt_mech_ms"]), "dt_mech_ms must be a multiple of dt_ep_ms"
 
-    if cfg["land"].get("tref_sigmoid"):
-        raise NotImplementedError(
-            "[land.tref_sigmoid] is not available with the simcardemsx back end yet: the contraction "
-            "model is generated from the .ode file, so a sigmoidal Tref has to be added there.")
     restart = cfg.get("restart", {})
     if restart.get("from"):
         raise ValueError("[restart] from = ... belongs to the old back end. To resume a run, set "
@@ -145,6 +141,8 @@ def physics(sim: Settings) -> dict:
         "dt_mech_ms": sim.dt_mech_ms, "dt_ep_ms": sim.dt_ep_ms, "pcl_ms": sim.pcl_ms,
         "land": sim.land, "ep_overrides": sim.ep_overrides, "ep_scales": sim.ep_scales,
         "ep": sim.cfg["ep"], "mechanics": mechanics, "circulation": sim.cfg["circulation"],
+        # only when set, so checkpoints from runs without it still match
+        **({"tref_sigmoid": sim.cfg["land"]["tref_sigmoid"]} if sim.cfg["land"].get("tref_sigmoid") else {}),
     }
 
 
@@ -154,11 +152,20 @@ def load_cell_model(sim: Settings):
     mechanics), generated once and cached in the run folder. Land parameters go to every half that
     declares them: the EP half through its parameter array (see Electrophysiology), the contraction
     half here."""
-    modules = load_ode_modules(mp.ODEFILE, sim.outdir / "generated")
+    ts = sim.cfg["land"].get("tref_sigmoid")
+    odefile = mp.ODEFILE_SIGMOID_TREF if ts else mp.ODEFILE
+    modules = load_ode_modules(odefile, sim.outdir / "generated")
     mechanics_land = {k: float(v) for k, v in sim.land.items() if k in modules.mechanics.parameter}
     unused = sorted(set(sim.land) - set(mechanics_land) - set(modules.ep.parameter))
     if unused:
         raise KeyError(f"Land parameters {unused} are declared by neither half of the .ode split")
+    if ts:
+        # sigmoidal Tref (mechanics half only, so the paced EP steady states are unaffected):
+        # Tref at rest = unscaled Tref x rest_scale, rising to the scaled Tref when active
+        tref_rest = sim.land["Tref"] / sim.cfg["land"]["scales"].get("Tref", 1.0) * ts["rest_scale"]
+        mechanics_land.update(Tref_rest=float(tref_rest), n_half=float(ts["n_half"]), width=float(ts["width"]))
+        logger.info(f"Sigmoidal Tref ({odefile.name}): {tref_rest:.0f} kPa at rest -> "
+                    f"{mechanics_land['Tref']:.0f} kPa when active (n_half {ts['n_half']}, width {ts['width']})")
     logger.info(f"Land parameters for the contraction model: {mechanics_land}")
     return _Namespace(modules=modules, mechanics_land=mechanics_land)
 
