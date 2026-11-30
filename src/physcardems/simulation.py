@@ -233,7 +233,9 @@ class Electrophysiology:
         fields = {}
         for name in ("lat_ms", "celltype"):
             fields[name] = dolfinx.fem.Function(self.W, name=name)
-            io4dolfinx.read_function(filename=geo.geodir / "ep_node_fields.bp", u=fields[name], name=name)
+            # io4dolfinx.read_function(filename=geo.geodir / "ep_node_fields.bp", u=fields[name], name=name)
+            io4dolfinx.read_function(filename=geo.geodir / "ep_node_fields.bp", u=fields[name], name=name,
+                                     backend="adios2")
         self.lat = fields["lat_ms"].x.array.copy() - sim.cfg["ep"]["lat_shift_ms"]
         self.celltype = np.rint(fields["celltype"].x.array).astype(int)
         n_nodes = self.lat.size
