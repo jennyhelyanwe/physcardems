@@ -214,6 +214,9 @@ def setup_geometry(sim: Settings):
     return _Namespace(geo=geo, geometry=geometry, mesh=mesh, geodir=geodir, ref_scale=ref_scale,
                       myo_mask=myo_mask, stiffness_scale=stiffness_scale)
 
+# cell-model parameters that every membrane current (and the stimulus) is proportional to
+NON_EXCITABLE_ZERO = ("GNa", "GNaL_b", "Gto_b", "PCa_b", "GKr_b", "GKs_b", "GK1_b", "Gncx_b", "Pnak_b",
+                      "GKb_b", "PNab", "PCab", "GpCa", "GClCa", "GClb", "gkatp", "i_Stim_Amplitude")
 
 # ====================================================================== electrophysiology
 class Electrophysiology:
@@ -262,11 +265,23 @@ class Electrophysiology:
         self.P[ep.parameter_index("i_Stim_Start")] = self.lat
         applied = mp.apply_to_ode_parameters(self.P, ep, sim.land, sim.ep_overrides, sim.ep_scales)
         logger.info(f"Parameter hash {sim.param_hash}; EP parameters applied: {applied}")
+        # valve plugs are not excitable: at nodes that touch no myocardium cell, every membrane
+        # current and the stimulus are switched off, so v stays at its initial value; with no
+        # conduction in plug cells (below) nothing drives them either
+        cfun = geo.geo.cfun
+        myo_cells = cfun.indices[np.isin(cfun.values, sim.myocardium_tags)]
+        self.excitable = np.zeros(n_nodes, bool)
+        self.excitable[np.unique(self.W.dofmap.list[myo_cells])] = True
+        for name in NON_EXCITABLE_ZERO:
+            self.P[ep.parameter_index(name), ~self.excitable] = 0.0
+        logger.info(f"EP: {int(np.sum(~self.excitable))} of {n_nodes} nodes in valve plugs only: "
+                    f"membrane currents and stimulus off")
         self.iv, self.ica = ep.state_index("v"), ep.state_index("cai")
 
         # monodomain PDE + ODE splitting
         cond = beat.conductivities.default_conductivities(sim.cfg["ep"]["conductivities"])
-        M = beat.conductivities.define_conductivity_tensor(f0=geo.geo.f0, **cond)
+        # M = beat.conductivities.define_conductivity_tensor(f0=geo.geo.f0, **cond)
+        M = geo.myo_mask * beat.conductivities.define_conductivity_tensor(f0=geo.geo.f0, **cond)   # none in plugs
         C_m = (1.0 * beat.units.ureg("uF/cm**2")).to("uF/m**2").magnitude
         self.pde = beat.MonodomainModel(time=dolfinx.fem.Constant(mesh, dolfinx.default_scalar_type(0.0)),
                                         mesh=mesh, M=M, I_s=None, C_m=C_m)
