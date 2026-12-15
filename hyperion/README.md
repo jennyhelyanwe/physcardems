@@ -67,7 +67,6 @@ git config --global http.proxy $http_proxy
 cd ~
 git clone https://github.com/jennyhelyanwe/physcardems.git
 cd physcardems
-git checkout simcardemsx-backend
 ```
  
 ### 2c. Where results go
