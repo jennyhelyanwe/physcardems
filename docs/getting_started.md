@@ -8,6 +8,8 @@ hours for the simulation itself, which runs on its own.
 You need a laptop with at least 8 GB of memory and about 10 GB of free disk space, and an internet
 connection for the installation.
 
+To run many simulations at once on City's HPC cluster instead, see getting_started_hyperion.md.
+
 ## How the pieces fit together
 
 - **Git** downloads the code and keeps it up to date. You will use two git commands: `git clone`
