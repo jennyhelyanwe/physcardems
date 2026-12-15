@@ -318,6 +318,54 @@ itself ran, even if individual samples failed inside it. Check the per-sample li
  
 ---
  
+## 10. Keeping your copy up to date
+ 
+The code changes as we fix things, so pull before you start a new piece of work, and whenever you
+are asked to:
+ 
+```bash
+cd ~/physcardems
+git pull
+```
+ 
+Do this on the login node, since it needs the internet through the proxy you set up in 2a.
+ 
+You do not need to reinstall anything afterwards. physcardems was installed in editable mode, so
+the new code takes effect the next time you run something. The exception is if you are told that
+the package versions have changed, in which case run `bash hyperion/install.sh` again.
+ 
+Your own work is safe. Anything in `configs/my_runs/` and everything under `runs/` is deliberately
+kept out of version control, so a pull will not touch it.
+ 
+Two things that go wrong:
+ 
+**"untracked working tree files would be overwritten by merge".** You have a file with the same name
+as one that is arriving. Move yours aside, pull, then compare:
+ 
+```bash
+mv <the file> <the file>.mine
+git pull
+diff <the file> <the file>.mine
+```
+ 
+**Changes you made to tracked files.** If you have edited something that is under version control,
+`git pull` will refuse or try to merge. Put your changes aside, pull, then decide what to do with
+them:
+ 
+```bash
+git stash
+git pull
+git stash pop      # brings your changes back, which may then conflict
+```
+ 
+If in doubt, ask rather than forcing it. It is easy to lose work here.
+ 
+Avoid pulling while you have a sweep sitting in the queue. The runs start with whatever code is
+there at the time, so a pull in between would leave some of your samples run with one version and
+some with another.
+
+---
+ 
 ## Getting help
  
 When something fails, send these three things rather than a description:
