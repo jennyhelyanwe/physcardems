@@ -3,7 +3,7 @@
 
 > **New to physcardems?** Start with the [getting started tutorial](docs/getting_started.md): installation and your first 3D left ventricle simulation, step by step.
 
-PhysCardEMS is a FEniCSx-based framework for fully coupled cardiac electromechanics simulations, designed around physiological calibration and validation. It couples monodomain electrophysiology with active and passive myocardial mechanics and a five-phase cardiac cycle, and evaluates simulations against executable calibration and validation criteria derived from the ASME V&V40 framework ([Wang et al., eLife, 2025](https://elifesciences.org/reviewed-preprints/106555)).
+PhysCardEMS is a FEniCSx-based framework for fully coupled cardiac electromechanics simulations, designed around physiological calibration and validation. It couples monodomain electrophysiology with active and passive myocardial mechanics and a five-phase cardiac cycle, and evaluates simulations against executable calibration and validation criteria derived from the ASME V&V40 framework.
 
 The framework builds on [`simcardemsx`](https://github.com/ComputationalPhysiology/simcardemsx), [`fenicsx-pulse`](https://github.com/finsberg/fenicsx-pulse) and [`fenicsx-beat`](https://github.com/finsberg/fenicsx-beat).
 
@@ -115,11 +115,7 @@ Criteria are defined in `src/physcardems/data/criteria.toml`. Each criterion spe
 
 ## Citing
 
-If you use PhysCardEMS in your research, please cite:
-
-Wang et al., eLife, https://elifesciences.org/reviewed-preprints/106555. This citation will be updated to the Version of Record once available.
-
-Please also cite the packages it builds on: `simcardemsx`, `fenicsx-pulse` and `fenicsx-beat` (see their repositories for citation details).
+There is no paper for PhysCardEMS yet. If you use it in your research, please cite the repository itself, and the packages it builds on:  `simcardemsx`, `fenicsx-pulse` and `fenicsx-beat` (see their repositories for citation details).
 
 ## Acknowledgements
 
