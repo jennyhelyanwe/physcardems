@@ -170,7 +170,7 @@ def setup_geometry(sim: Settings):
         assert sim.base_axis is not None, "a free base needs [geometry] base_normal_axis in the case"
         X, N = ufl.SpatialCoordinate(mesh), ufl.FacetNormal(mesh)
 
-        def volume_form(u=None):
+        def volume_form(u=None, marker=None):  # marker: accepted for the shared cavity code, one cavity here
             if u is None:
                 return (-1.0 / 3.0) * ufl.dot(X - volume_shift, N)
             F = ufl.Identity(3) + ufl.grad(u)

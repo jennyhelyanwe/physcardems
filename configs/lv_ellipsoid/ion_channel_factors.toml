@@ -1,0 +1,5 @@
+[factors]
+"cell.ep_scales.GKr_b" = [0.5, 2.0, "log"]
+"cell.ep_scales.GNa"   = [0.5, 2.0, "log"]
+"cell.ep_scales.PCa_b" = [0.5, 2.0, "log"]
+
